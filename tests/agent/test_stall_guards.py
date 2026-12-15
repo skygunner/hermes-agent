@@ -349,6 +349,20 @@ def test_detects_trailing_next_i():
     assert trailing_continue_intent("Step one complete. Next: I run the tests")
 
 
+def test_chinese_action_tail_after_progress():
+    assert trailing_continue_intent("已检查配置。出 diff 给你审：")
+    assert trailing_continue_intent("第一步完成。接下来我检查日志:")
+    assert trailing_continue_intent("我现在执行：")
+
+
+def test_chinese_review_and_completed_replies_stay_final():
+    assert not trailing_continue_intent("确认后我再出 diff 给你审：")
+    assert not trailing_continue_intent("要我现在执行吗？")
+    assert not trailing_continue_intent("请先审核这个方案：")
+    assert not trailing_continue_intent("出 diff 给你审：\n+enabled=false")
+    assert not trailing_continue_intent("我现在检查完了。结果如下：")
+
+
 def test_ignores_intent_followed_by_more_content():
     # Intent phrase mid-message with substantive content after it — the model
     # already continued; nothing dangling.

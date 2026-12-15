@@ -2826,6 +2826,11 @@ def tool_results_this_turn(messages: list[dict[str, Any]]) -> int:
 # Narrow "trailing continue-intent" detector for the stall guard (agent.stall_guards): only the
 # message TAIL announcing a next action, so mid-sentence "I will" never trips it.
 _TRAILING_CONTINUE_INTENT_RE = re.compile(
+    # Require a fresh clause and dangling colon for Chinese, so "确认后我再出 diff" stays final.
+    r"(?:^|[。！？；\n])[ \t]*(?:"
+    r"(?:我先|我现在|接下来我|下面我|下面开始|现在|先)(?:检查|执行|验证|修改|运行|测试|看)"
+    r"(?:一下)?(?:(?:当前)?(?:配置|日志|代码|测试))?"
+    r"|(?:我先|我现在|先)?(?:生成|出)[ \t]*diff(?:[ \t]*给你审(?:核)?)?)[:：]$|"
     r"(?:\blet me now\b|\bi(?:['\u2019])?ll now\b|\bi will now\b"
     r"|\bnow i(?:['\u2019]ll| will)\b|\bnext[,:] i\b)"
     r"[^.!?\n]{0,100}[.:\u2026]?\s*$", re.IGNORECASE,
